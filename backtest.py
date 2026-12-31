@@ -1,0 +1,63 @@
+"""Buy when the close is above VWAP, sell when it goes below or the day ends."""
+import csv
+
+COST_PERCENT = 0.05      # assumed cost per completed trade (brokerage + slippage)
+
+
+def load_days(filename):
+    """Read the CSV and group the candles by date."""
+    days = {}
+    with open(filename) as file:
+        for row in csv.DictReader(file):
+            day = row["datetime"].split()[0]
+            days.setdefault(day, []).append(row)
+    return days
+
+
+def backtest_day(candles):
+    """Return the percentage result of every trade in one day."""
+    total_price_volume = 0
+    total_volume = 0
+    buy_price = None              # None means we don't own it
+    results = []
+
+    for number, row in enumerate(candles):
+        high = float(row["high"])
+        low = float(row["low"])
+        close = float(row["close"])
+        volume = float(row["volume"])
+
+        total_price_volume += (high + low + close) / 3 * volume
+        total_volume += volume
+        if total_volume == 0:
+            continue
+        vwap = total_price_volume / total_volume
+        last_candle = number == len(candles) - 1
+
+        if buy_price is None and close > vwap and not last_candle:
+            buy_price = close
+        elif buy_price is not None and (close < vwap or last_candle):
+            change = (close - buy_price) / buy_price * 100
+            results.append(change - COST_PERCENT)
+            buy_price = None
+
+    return results
+
+
+def main():
+    trades = []
+    for candles in load_days("data.csv").values():
+        trades += backtest_day(candles)
+
+    if not trades:
+        print("No trades found")
+        return
+
+    wins = sum(1 for result in trades if result > 0)
+    print(f"Trades:           {len(trades)}")
+    print(f"Winning trades:   {wins} ({wins / len(trades) * 100:.1f}%)")
+    print(f"Average trade:    {sum(trades) / len(trades):+.3f}%")
+    print(f"Sum of results:   {sum(trades):+.2f}%")
+
+
+main()
