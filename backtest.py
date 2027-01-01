@@ -1,6 +1,6 @@
 """Buy when the close is above VWAP, sell when it goes below or the day ends."""
 import csv
-
+import matplotlib.pyplot as plt
 COST_PERCENT = 0.05      # assumed cost per completed trade (brokerage + slippage)
 STOP_LOSS_PERCENT = 0.3
 trade_log = []
@@ -78,6 +78,17 @@ def main():
             writer.writerow(["buy_time", "buy_price", "sell_time", "sell_price", "result_percent"])
             writer.writerows(trade_log)
     print("Saved trades to trades.csv")
+    total = 0
+    running = []
+    for result in trades:
+        total += result
+        running.append(total)
 
+    plt.plot(running)
+    plt.title("VWAP strategy on made-up data")
+    plt.xlabel("Trade number")
+    plt.ylabel("Sum of results (%)")
+    plt.savefig("results.png")
+    print("Saved chart to results.png")
 
 main()
