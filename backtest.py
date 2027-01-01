@@ -2,6 +2,7 @@
 import csv
 
 COST_PERCENT = 0.05      # assumed cost per completed trade (brokerage + slippage)
+STOP_LOSS_PERCENT = 0.3
 trade_log = []
 
 
@@ -35,12 +36,13 @@ def backtest_day(candles):
         vwap = total_price_volume / total_volume
         # Intraday rule: close any open trade on the day's last candle
         last_candle = number == len(candles) - 1
-
+        stop_hit = (buy_price is not None and
+                    (buy_price - close) / buy_price * 100 >= STOP_LOSS_PERCENT)
         # Buy only if we don't own it; sell only if we do
         if buy_price is None and close > vwap and not last_candle:
             buy_price = close
             buy_time = row["datetime"]
-        elif buy_price is not None and (close < vwap or last_candle):
+        elif buy_price is not None and (close < vwap or last_candle or stop_hit):
             change = (close - buy_price) / buy_price * 100
             results.append(change - COST_PERCENT)
             trade_log.append([buy_time, buy_price, row["datetime"], close,
