@@ -85,7 +85,7 @@ def main():
         running.append(total)
 
     plt.plot(running)
-    plt.title("VWAP strategy on made-up data")
+    plt.title("VWAP strategy: running total")
     plt.xlabel("Trade number")
     plt.ylabel("Sum of results (%)")
     plt.savefig("results.png")
