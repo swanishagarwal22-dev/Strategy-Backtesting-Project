@@ -32,8 +32,10 @@ def backtest_day(candles):
         if total_volume == 0:
             continue
         vwap = total_price_volume / total_volume
+        # Intraday rule: close any open trade on the day's last candle
         last_candle = number == len(candles) - 1
 
+        # Buy only if we don't own it; sell only if we do
         if buy_price is None and close > vwap and not last_candle:
             buy_price = close
         elif buy_price is not None and (close < vwap or last_candle):
