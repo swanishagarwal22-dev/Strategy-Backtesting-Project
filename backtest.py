@@ -56,10 +56,16 @@ def main():
         return
 
     wins = sum(1 for result in trades if result > 0)
+    winning = [result for result in trades if result > 0]
+    losing = [result for result in trades if result <= 0]
     print(f"Trades:           {len(trades)}")
     print(f"Winning trades:   {wins} ({wins / len(trades) * 100:.1f}%)")
     print(f"Average trade:    {sum(trades) / len(trades):+.3f}%")
     print(f"Sum of results:   {sum(trades):+.2f}%")
+    if winning:
+        print(f"Average win:      {sum(winning) / len(winning):+.3f}%")
+    if losing:
+        print(f"Average loss:     {sum(losing) / len(losing):+.3f}%")
 
 
 main()
