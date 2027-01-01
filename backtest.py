@@ -2,6 +2,7 @@
 import csv
 
 COST_PERCENT = 0.05      # assumed cost per completed trade (brokerage + slippage)
+trade_log = []
 
 
 def load_days(filename):
@@ -38,10 +39,14 @@ def backtest_day(candles):
         # Buy only if we don't own it; sell only if we do
         if buy_price is None and close > vwap and not last_candle:
             buy_price = close
+            buy_time = row["datetime"]
         elif buy_price is not None and (close < vwap or last_candle):
             change = (close - buy_price) / buy_price * 100
             results.append(change - COST_PERCENT)
+            trade_log.append([buy_time, buy_price, row["datetime"], close,
+                              round(change - COST_PERCENT, 3)])
             buy_price = None
+
 
     return results
 
@@ -66,6 +71,11 @@ def main():
         print(f"Average win:      {sum(winning) / len(winning):+.3f}%")
     if losing:
         print(f"Average loss:     {sum(losing) / len(losing):+.3f}%")
+        with open("trades.csv", "w", newline="") as file:
+            writer = csv.writer(file)
+            writer.writerow(["buy_time", "buy_price", "sell_time", "sell_price", "result_percent"])
+            writer.writerows(trade_log)
+    print("Saved trades to trades.csv")
 
 
 main()
